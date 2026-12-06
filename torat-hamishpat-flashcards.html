@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>כרטיסיות תורת המשפט</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm study tool, clear and focused, one card at a time
+   IDEA: a stack of index cards on a marble desk, Greek-blue tabs per thinker
+   PICTURE: the large flipping card itself, front question / back answer
+   COLOUR and TYPE: Aegean blue, white marble, ochre accent; Frank Ruhl Libre titles, Assistant body
+   LAYOUT: title, topic tabs, big card, controls under it, progress strip */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f4f6,#0d1424);--ink:light-dark(#141821,#eef1f7);--mut:light-dark(#5b6272,#9aa3b6);
+--card:light-dark(#ffffff,#172038);--line:light-dark(#d9dde5,#2a3553);
+--blue:light-dark(#1f4fa3,#6f9cf0);--blueBg:light-dark(#1f4fa3,#22417f);--och:light-dark(#c98a07,#f0b43c);
+--ok:light-dark(#1d7a4b,#5fd39a);--no:light-dark(#b3361f,#f08a73)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Assistant,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+header{background:var(--blueBg);color:#fff;padding:22px max(5vw,16px) 18px}
+h1{font:900 clamp(30px,6vw,46px)/1.05 "Frank Ruhl Libre",Georgia,serif;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;opacity:.85;font-size:16px}
+main{max-width:760px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tabs button{font:600 15px Assistant,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tabs button span{opacity:.7;font-weight:400;margin-inline-start:4px}
+.bar{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--mut);margin-bottom:10px}
+.track{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;background:var(--och);transition:width .3s}
+.scene{perspective:1400px;cursor:pointer;outline:none}
+.flip{position:relative;min-height:340px;transition:transform .55s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.scene.on .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 0 var(--line),0 14px 30px -18px rgba(10,20,50,.45);padding:26px 26px 22px;display:flex;flex-direction:column;overflow:auto}
+.back{transform:rotateY(180deg);border-top:6px solid var(--och)}
+.front{border-top:6px solid var(--blue)}
+.scene:focus-visible .face{outline:3px solid var(--och);outline-offset:3px}
+.tag{font-size:14px;font-weight:700;color:var(--blue)}
+.back .tag{color:var(--och)}
+.q{font:700 clamp(24px,4.6vw,32px)/1.25 "Frank Ruhl Libre",Georgia,serif;margin:auto 0;text-wrap:balance}
+.a{margin:14px 0 auto;font-size:18px}
+.a ul{margin:6px 0;padding-inline-start:20px}.a li{margin:4px 0}
+.a b{color:var(--blue)}
+.hint{font-size:14px;color:var(--mut);margin-top:12px}
+.known{position:absolute;top:18px;left:20px;font-size:13px;font-weight:700;color:var(--ok)}
+.ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.ctl button,.tools button{font:600 16px Assistant,sans-serif;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.ctl .y{border-color:var(--ok);color:var(--ok)}.ctl .n{border-color:var(--no);color:var(--no)}
+button:focus-visible{outline:3px solid var(--och);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tools button{flex:1 1 140px;font-size:15px;min-height:44px}
+.tools button[aria-pressed=true]{background:var(--och);border-color:var(--och);color:#1a1300}
+.empty{text-align:center;padding:60px 10px;color:var(--mut)}
+footer{font-size:14px;color:var(--mut);margin-top:22px}
+@media(max-width:600px){.flip{min-height:400px}.face{padding:22px 18px 18px}.a{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.flip,.track i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>תורת המשפט – כרטיסיות</h1>
+<p>משפט טבע: אפלטון, אריסטו ואוגוסטינוס. לחצו על הכרטיס כדי להפוך.</p>
+</header>
+<main>
+<div class="tabs" id="tabs"></div>
+<div class="bar"><span id="pos">1 / 1</span><div class="track"><i id="prog"></i></div><span id="kn">0 ידועים</span></div>
+<div id="stage"></div>
+<div class="ctl">
+<button id="prev">הקודם</button>
+<button class="n" id="no">עוד לא</button>
+<button class="y" id="yes">יודע ✓</button>
+<button id="next">הבא</button>
+</div>
+<div class="tools">
+<button id="shuf">ערבוב</button>
+<button id="only" aria-pressed="false">רק מה שעוד לא יודע</button>
+<button id="reset">איפוס התקדמות</button>
+</div>
+<footer>מקשים: רווח להפיכה, חיצים למעבר. ההתקדמות נשמרת בדפדפן הזה.</footer>
+</main>
+<script>
+{
+const T={base:"יסודות",pl:"אפלטון",ar:"אריסטו",au:"אוגוסטינוס",ex:"שאלת מבחן"};
+const C=[
+["base","מהו משפט טבע?","תפיסה שלפיה יש <b>ערכים נצחיים וקבועים</b> שאינם תלויים בקיום ובזמן.<br>כל הוגה וכל תקופה מבינים את משפט הטבע בצורה שונה."],
+["pl","מתי פעל אפלטון?","כ־<b>400 שנה לפני הספירה</b>."],
+["pl","מהי תורת האידיאות?","כל ה\"יש\" הקיים הוא <b>תוצר של רעיון</b> – ביטוי פיזי למה שקיים במחשבה. בעזרתה אפלטון מנסה להסביר את כל הקיים."],
+["pl","איך מגדיר אפלטון צדק?","צדק = <b>כל אחד עושה רק את מה שהוא טוב בו, למען כולם</b>.<br>(אפלטון \"נתקע\" כשניסה להגדיר את אידיאת הצדק.)"],
+["pl","אילו 3 תכונות בנפש האדם מעצבות את זהותו לפי אפלטון?","<b>תבונה</b>, <b>אומץ</b> ו<b>תאווה</b>.<br>כל אדם צריך לחיות לפי הטבע שלו ולעסוק במה שהוא טוב בו."],
+["pl","איזה מעמד מתאים לכל תכונה?","<ul><li><b>תבונה</b> – הפילוסופים; מתוכם יוצא השליט: <b>המלך הפילוסוף</b></li><li><b>אומץ</b> – השומרים</li><li><b>תאווה</b> – היצרנים: נגרים, אמנים, עובדי כפיים</li></ul>כך נראית המדינה המושלמת לפי אפלטון."],
+["pl","מהי מריטוקרטיה?","צורת משטר של <b>שלטון בעלי מיומנות</b> – כל אדם ממלא תפקיד לפי הכישרון שלו. זו המדינה שאפלטון מציע."],
+["pl","במה מתמקד אפלטון – בפרט או בכלל?","רק ב<b>קולקטיב</b> – בטובת כולם."],
+["pl","למה אפלטון מתנגד לדמוקרטיה?","<ul><li>מבוססת על <b>דוקסה</b> (דעה) ולא על <b>לוגוס</b> (ידע)</li><li>שואלת גם את היצרנים והשומרים לדעתם – וזה לא רלוונטי להם; הם צריכים לעשות את מה שהם טובים בו</li><li>רואה את <b>טובת הפרט</b> – כל אחד מקדם את האינטרסים שלו, ולא את טובת הכלל</li></ul>לדעתו זו השיטה הגרועה ביותר."],
+["pl","דוקסה מול לוגוס","<b>דוקסה</b> – דעה.<br><b>לוגוס</b> – ידע, היגיון, מומחיות."],
+["pl","מהו דטרמיניזם?","השקפה ש<b>אין בחירה חופשית</b>: כל פעולה ומחשבה בהווה היא תוצר של אירועי עבר (כמו דומינו).<ul><li>דתי: \"הכול מלמעלה\"</li><li>תכונה מולדת: איך שנולדת – זה הטבע שלך</li></ul>"],
+["pl","מה פירוש \"היש מאופיין בריבוי, והריבוי בשוני\"?","הקיים מורכב מהרבה דברים, והם <b>שונים זה מזה</b> – אין שני אנשים זהים. לפי אפלטון השוני נובע מ<b>הרכב שונה של התכונות</b> (תבונה, אומץ, תאווה)."],
+["pl","במה עוסקים אידיאליזם ומטריאליזם?","שני מונחים הפוכים שמסבירים את היש: <b>מה קודם ומה קובע</b> – הרוח את החומר, או החומר את הרוח."],
+["pl","מהו אידיאליזם?","<b>ההכרה קובעת את הקיום</b>: הרעיון, המחשבה והרוח (דברים לא פיזיים) קובעים את המציאות החומרית.<br>דוגמה: <b>שטר של 200</b>."],
+["pl","מהו מטריאליזם?","<b>הקיום קובע את ההכרה</b>: המציאות הפיזית והחומרית קובעת את המחשבה.<br>דוגמה: <b>שרשרת זהב</b>."],
+["pl","אפלטון – אידיאליסט או מטריאליסט?","<b>אידיאליסט</b> – הרעיון והרוח קובעים את המציאות (תורת האידיאות)."],
+["ar","מי היה אריסטו?","<b>תלמידו של אפלטון</b>; פעל בערך באותו מקום ובאותו זמן ועסק באותם נושאים – אבל לא האמין בתורת האידיאות."],
+["ar","מהי התפיסה הטלאולוגית?","מהמילה <b>טלוס = תכלית</b>. לכל דבר בעולם יש תכלית ומטרה, והתכלית של כל דבר היא <b>לממש את הטוב שלו</b>."],
+["ar","מהי תכלית האדם לפי אריסטו?","<b>לשרת את הקולקטיב</b>. האדם הוא <b>חיה חברתית (פוליטית)</b> שמגשימה את עצמה בעשייה חברתית ופוליטית."],
+["ar","מהי \"שרשרת התכליות\" של אריסטו?","אדם ← משרת את הקולקטיב ← הקולקטיב יוצר <b>מדינה</b> ← המדינה <b>דואגת לכלל</b>.<br>שום דבר לא עומד בפני עצמו – כל דבר משרת משהו גדול ממנו."],
+["ar","מהו שוויון לפי אריסטו?","<b>יחס דומה לדומים ויחס שונה לשונים</b>. בני אדם שונים, ויש פערים בלתי נמנעים – צריך לקבל אותם ולא להילחם בהם."],
+["ar","איך העיקרון של אריסטו מופיע היום?","גם היום נותנים יחס שונה לשונים – אבל <b>כדי ליצור שוויון</b>.<br>דוגמאות: <b>תו נכה</b>, <b>תוספת זמן</b> במבחן."],
+["ar","למה אריסטו לא מאמץ את המריטוקרטיה של אפלטון?","הוא מבין שהיא <b>לא מעשית</b>, ולכן מציע <b>צורות משטר טבעיות</b> – ומזהיר מפני הצורות המושחתות שלהן."],
+["ar","מונרכיה – ומה הצורה המושחתת שלה?","<b>מונרכיה</b>: שלטון יחיד – פילוסוף תבוני בראש המדינה שדואג לכלל.<br><b>טירניה</b> (מושחתת): אותו שליט דואג לעצמו ולמקורביו."],
+["ar","אריסטוקרטיה – ומה הצורה המושחתת שלה?","<b>אריסטוקרטיה</b>: קבוצה קטנה של פילוסופים תבוניים שדואגת לכלל.<br><b>אוליגרכיה</b> (מושחתת): אותה קבוצה דואגת לעצמה ולמקורביה."],
+["ar","מהי פוליטאה?","משטר שנותן <b>יחס דומה לדומה ושונה לשונה – לפי התבונה</b>. ככל שאתה תבוני יותר, יש לך יותר השפעה פוליטית. אריסטו רואה בזה רעיון מעולה."],
+["ar","מהי הצורה המושחתת של פוליטאה – ולמה?","<b>דמוקרטיה</b> – כי היא נותנת <b>יחס דומה לשונים</b>.<br>בנוסף (כמו אפלטון): לא כולם תבוניים ולכן לא כולם כשירים להחליט, והיא רואה את טובת הפרט ולא את טובת הכלל."],
+["ar","טבלת המשטרים של אריסטו","<ul><li>מונרכיה ← <b>טירניה</b></li><li>אריסטוקרטיה ← <b>אוליגרכיה</b></li><li>פוליטאה ← <b>דמוקרטיה</b></li></ul>(טבעית ← מושחתת)"],
+["au","מי היה אוגוסטינוס ומתי פעל?","<b>אוגוסטינוס הקדוש</b>, כ־<b>400 לספירה</b>. נזיר וכומר נוצרי. משפט טבע <b>דתי</b>: אלוהים נכנס לתמונה (לפניו עסקו במבנה החברה)."],
+["au","מהו טבע האדם לפי אוגוסטינוס?","בני האדם <b>רעים מטבעם</b> – בגלל <b>החטא הקדמון</b>: הנחש פיתה את האישה, האישה פיתתה את האדם, ובמקום לקחת אחריות הם <b>האשימו זה את זה</b>."],
+["au","מה היחס של אוגוסטינוס לחירות?","חירות <b>לא טובה</b> לבני האדם – כשיש להם חירות הם חוטאים ועושים שטויות, ואי אפשר לחיות יחד. לכן צריך <b>לרסן את חירות האדם</b>."],
+["au","מה תפקיד המדינה לפי אוגוסטינוס?","<b>לרסן את חירות האדם ולאכוף את רצון האל</b>. מדינה דתית שפועלת לפי חוקי הדת – נקשיב לה ונהיה טובים וצדיקים יותר."],
+["au","\"חוק שאינו צודק אינו חוק\" – מה הכוונה?","חוק לא צודק = <b>חוק המנוגד לדת</b>. לא מצייתים לו."],
+["au","איזו היררכיה מופיעה לראשונה אצל אוגוסטינוס?","<b>משפט הטבע (הדתי) מעל משפט בני האדם</b> (הריבון הפוליטי). בסתירה – הולכים לפי הצווים הדתיים."],
+["au","מה החידוש של אוגוסטינוס לגבי כוח השליט?","<b>לראשונה יש מגבלה על הכוח הפוליטי</b>: השליט אינו כל־יכול – הוא מוגבל על ידי הדת, הכנסייה ומשפט הטבע. לפני כן כוחו של השליט לא הוגבל."],
+["ex","באיזה אופן מהווה מדינת המשפט של אוגוסטינוס היפוך רעיוני ממדינת המשפט של אפלטון?","<ul><li><b>טבע האדם:</b> אצל אפלטון המדינה <b>מממשת</b> את טבע האדם – כל אחד חי לפי תכונותיו ועושה את מה שהוא טוב בו. אצל אוגוסטינוס האדם רע מטבעו, והמדינה באה <b>לרסן</b> את טבעו וחירותו.</li><li><b>מקור הסמכות:</b> אצל אפלטון – <b>התבונה האנושית</b> (המלך הפילוסוף). אצל אוגוסטינוס – <b>רצון האל</b> והדת.</li><li><b>כוח השליט:</b> אצל אפלטון השליט אינו מוגבל; אצל אוגוסטינוס הוא <b>כפוף</b> למשפט הטבע הדתי, וחוק שאינו צודק אינו חוק.</li></ul><span style=\"font-size:14px;opacity:.75\">תשובה מוצעת שבנויה מהסיכום.</span>"]
+];
+const $=id=>document.getElementById(id);
+let store={};try{store=JSON.parse(localStorage.getItem("tm-cards")||"{}")}catch(e){}
+const known=new Set(store.k||[]);
+let topic="all",only=false,order=C.map((_,i)=>i),deck=[],i=0;
+const save=()=>{try{localStorage.setItem("tm-cards",JSON.stringify({k:[...known]}))}catch(e){}};
+function tabs(){
+  const keys=["all",...Object.keys(T)];
+  $("tabs").innerHTML=keys.map(k=>{const n=k=="all"?C.length:C.filter(c=>c[0]==k).length;
+    return `<button data-k="${k}" aria-pressed="${k==topic}">${k=="all"?"הכול":T[k]}<span>${n}</span></button>`}).join("");
+}
+function build(){deck=order.filter(n=>(topic=="all"||C[n][0]==topic)&&(!only||!known.has(n)));if(i>=deck.length)i=Math.max(0,deck.length-1)}
+function render(){
+  const tot=deck.length,inTopic=order.filter(n=>topic=="all"||C[n][0]==topic),kc=inTopic.filter(n=>known.has(n)).length;
+  $("kn").textContent=`${kc} / ${inTopic.length} ידועים`;
+  $("prog").style.width=(inTopic.length?kc/inTopic.length*100:0)+"%";
+  $("pos").textContent=tot?`${i+1} / ${tot}`:"0 / 0";
+  if(!tot){$("stage").innerHTML=`<div class="empty">כל הכרטיסיות כאן מסומנות כ"יודע". כל הכבוד!<br>כבו את "רק מה שעוד לא יודע" כדי לחזור על הכול.</div>`;return}
+  const n=deck[i],c=C[n],k=known.has(n)?'<span class="known">✓ יודע</span>':'';
+  $("stage").innerHTML=`<div class="scene" id="sc" tabindex="0" role="button" aria-label="הפוך כרטיס"><div class="flip">
+  <div class="face front">${k}<span class="tag">${T[c[0]]}</span><div class="q">${c[1]}</div><div class="hint">לחצו להצגת התשובה</div></div>
+  <div class="face back">${k}<span class="tag">${T[c[0]]} · תשובה</span><div class="a">${c[2]}</div></div></div></div>`;
+  const sc=$("sc");sc.onclick=flip;fit();
+}
+function fit(){const f=document.querySelector(".flip");if(!f)return;f.style.minHeight="";const h=Math.max(...[...f.children].map(x=>x.scrollHeight));if(h>f.clientHeight)f.style.minHeight=h+"px"}
+function flip(){const s=$("sc");if(s){s.classList.toggle("on");}}
+function go(d){if(!deck.length)return;i=(i+d+deck.length)%deck.length;render()}
+function mark(v){if(!deck.length)return;const n=deck[i];v?known.add(n):known.delete(n);save();
+  if(only&&v){build();render()}else go(1)}
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;topic=b.dataset.k;i=0;tabs();build();render()};
+$("next").onclick=()=>go(1);$("prev").onclick=()=>go(-1);
+$("yes").onclick=()=>mark(true);$("no").onclick=()=>mark(false);
+$("shuf").onclick=()=>{for(let a=order.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[order[a],order[b]]=[order[b],order[a]]}i=0;build();render()};
+$("only").onclick=e=>{only=!only;e.currentTarget.setAttribute("aria-pressed",only);i=0;build();render()};
+$("reset").onclick=()=>{known.clear();save();order=C.map((_,i)=>i);i=0;build();render()};
+document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("button"))return;
+  if(e.key==" "||e.key=="Enter"){e.preventDefault();flip()}else if(e.key=="ArrowLeft")go(1);else if(e.key=="ArrowRight")go(-1)});
+addEventListener("resize",fit);
+tabs();build();render();
+}
+</script>
+</body>
+</html>
